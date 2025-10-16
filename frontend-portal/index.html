@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>You Access the Pro – AJEM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg: #0b1020;
+      --card:#0f1530;
+      --accent1:#7c5cff;
+      --accent2:#22d3ee;
+      --text:#e8ecf3;
+      --muted:#a8b0c3;
+      --ring: rgba(124,92,255,.35);
+      --success:#22c55e;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0; background:
+        radial-gradient(1200px 800px at 80% -20%,#1a1f3a 0%,transparent 60%),
+        radial-gradient(900px 600px at -10% 120%,#0d1730 0%,transparent 60%),
+        var(--bg);
+      color:var(--text);
+      font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
+      display:grid; place-items:center; overflow:hidden;
+    }
+    .wrap{position:relative; padding:24px; width:min(720px, 92vw);}
+
+    /* Confetti Canvas */
+    #confetti{position:absolute; inset:0; width:100%; height:100%; pointer-events:none;}
+
+    .card{
+      position:relative;
+      border-radius:20px;
+      padding:28px 24px 24px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));
+      backdrop-filter: blur(8px);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.05);
+      overflow:hidden;
+      isolation:isolate;
+    }
+    .glow{
+      position:absolute; inset:-1px; border-radius:inherit;
+      background:
+        conic-gradient(from 180deg at 50% 50%, var(--accent1), var(--accent2), #6ee7b7, var(--accent1));
+      filter: blur(30px) opacity(.25);
+      z-index:-1;
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 12px; border-radius:999px;
+      background: rgba(124,92,255,.12);
+      color:#e9e5ff; font-weight:700; letter-spacing:.2px; text-transform:none;
+      border:1px solid rgba(124,92,255,.35);
+      box-shadow: 0 0 0 6px var(--ring);
+      backdrop-filter: blur(6px);
+      animation: pop .6s ease-out both;
+    }
+    .badge .dot{width:8px; height:8px; border-radius:50%; background:var(--success); box-shadow:0 0 0 6px rgba(34,197,94,.15)}
+    @keyframes pop{from{transform: translateY(6px) scale(.96); opacity:0} to{transform:none; opacity:1}}
+
+    .title{font-size:clamp(20px, 3.6vw, 28px); font-weight:800; margin:16px 0 8px;}
+    .lead{color:var(--muted); font-size:clamp(14px, 2.6vw, 16px); line-height:1.6}
+
+    .actions{display:flex; flex-wrap:wrap; gap:12px; margin-top:20px}
+    .btn{
+      --bgc: linear-gradient(135deg, var(--accent1), var(--accent2));
+      display:inline-flex; align-items:center; gap:10px;
+      padding:12px 16px; border-radius:14px; border:none; cursor:pointer;
+      font-weight:700; color:white; background:var(--bgc);
+      box-shadow:0 10px 22px rgba(124,92,255,.35), 0 1px 0 rgba(255,255,255,.2) inset;
+      transition: transform .15s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); filter: saturate(1.1)}
+    .btn:active{ transform: translateY(0)}
+
+    .btn-ghost{
+      background:transparent; color:var(--text);
+      border:1px solid rgba(255,255,255,.18);
+      box-shadow:none; font-weight:600;
+    }
+
+    .footer{margin-top:18px; font-size:12px; color:#a6b3d2}
+    .footer strong{color:#dbe6ff}
+
+    /* Confetti emojis floating */
+    .emoji{position:absolute; font-size:22px; opacity:.9; animation: float 6s ease-in-out infinite;}
+    @keyframes float{
+      0%{transform:translateY(0)} 50%{transform:translateY(-10px)} 100%{transform:translateY(0)}
+    }
+
+    /* Responsive tweak */
+    @media (max-width:480px){
+      .wrap{padding:16px}
+      .card{padding:22px 18px}
+      .badge{font-size:13px}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="confetti"></canvas>
+
+    <div class="card" role="status" aria-live="polite">
+      <div class="glow" aria-hidden="true"></div>
+
+      <span class="badge">
+        <span class="dot" aria-hidden="true"></span>
+        You access the Pro 🎉
+      </span>
+
+      <h1 class="title">Congratulations!</h1>
+      <p class="lead">Kamu sudah pecahin algoritma bisnis dari <strong>Family Sharing</strong>.<br/>AJEM, you are doing well.</p>
+
+      <div class="actions">
+        <button class="btn" id="celebrateBtn" type="button" aria-label="Rayakan">Rayakan</button>
+        <button class="btn btn-ghost" id="shareBtn" type="button" aria-label="Bagikan">Bagikan</button>
+      </div>
+
+      <div class="footer">Tip: tekan <strong>R</strong> untuk menembakkan konfeti lagi ✨</div>
+
+      <!-- floating emojis for extra delight -->
+      <div class="emoji" style="left:12px; top:-8px">🎊</div>
+      <div class="emoji" style="right:16px; top:-6px; animation-delay:.6s">🎉</div>
+      <div class="emoji" style="right:42px; bottom:-10px; animation-delay:1.2s">✨</div>
+    </div>
+  </div>
+
+  <script>
+    // Lightweight confetti – no dependencies
+    (function(){
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      let W, H, pieces = [], running = true, frame;
+
+      function resize(){
+        const card = document.querySelector('.card');
+        const rect = card.getBoundingClientRect();
+        canvas.width = rect.width + 48; // bleed
+        canvas.height = rect.height + 48;
+        canvas.style.left = (rect.left - 24) + 'px';
+        canvas.style.top = (rect.top - 24) + 'px';
+        canvas.style.position = 'fixed';
+        W = canvas.width; H = canvas.height;
+      }
+      window.addEventListener('resize', resize, {passive:true});
+      setTimeout(resize, 10);
+
+      function rand(a,b){return Math.random()*(b-a)+a}
+      function spawn(count){
+        for(let i=0;i<count;i++){
+          pieces.push({
+            x: rand(0,W), y: rand(-10, 0),
+            w: rand(6,12), h: rand(8,16),
+            r: rand(0, 2*Math.PI),
+            vX: rand(-.8,.8), vY: rand(1.2,2.5),
+            s: rand(.01,.03),
+            c: `hsl(${rand(180,320)}, 90%, ${rand(55,75)}%)`
+          });
+        }
+      }
+      function draw(){
+        if(!running) return;
+        frame = requestAnimationFrame(draw);
+        ctx.clearRect(0,0,W,H);
+        pieces.forEach(p=>{
+          p.r += p.s; p.x += p.vX; p.y += p.vY;
+          if(p.y > H+20) p.y = -10, p.x = rand(0,W);
+          ctx.save();
+          ctx.translate(p.x, p.y); ctx.rotate(p.r);
+          ctx.fillStyle = p.c; ctx.fillRect(-p.w/2, -p.h/2, p.w, p.h);
+          ctx.restore();
+        });
+      }
+      function boom(){ spawn(120); draw(); setTimeout(()=>{pieces.length=0}, 1600); }
+      document.getElementById('celebrateBtn').addEventListener('click', boom);
+      document.addEventListener('keydown', (e)=>{ if(e.key.toLowerCase()==='r') boom(); });
+
+      // Share button
+      const shareBtn = document.getElementById('shareBtn');
+      shareBtn.addEventListener('click', async()=>{
+        const text = 'You access the Pro 🎉 – AJEM, kamu berhasil!';
+        if(navigator.share){
+          try{ await navigator.share({title:'AJEM – Pro Access', text, url: location.href}); }
+          catch(err){ /* user canceled */ }
+        }else{
+          try{ await navigator.clipboard.writeText(text); shareBtn.textContent='Tersalin ✅'; setTimeout(()=>shareBtn.textContent='Bagikan',1400);} catch(e){}
+        }
+      });
+
+      // Auto celebration on load
+      setTimeout(boom, 400);
+    })();
+  </script>
+</body>
+</html>

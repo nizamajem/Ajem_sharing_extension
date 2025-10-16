@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Family Sharing Pro</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        --primary: #0ea5e9;
+        --primary-dark: #0284c7;
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-muted: rgba(241, 245, 249, 0.85);
+        --outline: rgba(14, 165, 233, 0.28);
+        --text: #0f172a;
+        --text-subtle: #475569;
+        --glow: 0 20px 45px rgba(14, 165, 233, 0.22);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        width: 360px;
+        min-height: 560px;
+        padding: 18px;
+        color: var(--text);
+        background:
+          radial-gradient(120% 140% at 0% 0%, rgba(59, 130, 246, 0.24), transparent 65%),
+          radial-gradient(120% 140% at 100% 0%, rgba(236, 72, 153, 0.2), transparent 70%),
+          radial-gradient(140% 120% at 50% 100%, rgba(45, 212, 191, 0.22), transparent 65%),
+          #f1f5f9;
+        animation: backgroundFloat 18s ease-in-out infinite alternate;
+      }
+
+      @keyframes backgroundFloat {
+        0% {
+          background-position:
+            0% 0%,
+            100% 0%,
+            50% 100%;
+        }
+        100% {
+          background-position:
+            20% 10%,
+            90% 10%,
+            45% 90%;
+        }
+      }
+
+      .app-shell {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .hero {
+        position: relative;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        padding: 16px;
+        border-radius: 20px;
+        background: var(--surface);
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+        overflow: hidden;
+      }
+
+      .hero::after {
+        content: '';
+        position: absolute;
+        inset: -40% -35% auto;
+        height: 160px;
+        background: radial-gradient(circle at 30% 30%, rgba(14, 165, 233, 0.18), transparent 65%);
+        animation: pulseGlow 12s ease-in-out infinite;
+      }
+
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          opacity: 0.55;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+        50% {
+          opacity: 0.85;
+          transform: translate3d(10px, -6px, 0) scale(1.12);
+        }
+      }
+
+      .badge {
+        position: relative;
+        z-index: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        font-weight: 700;
+        font-size: 16px;
+        color: #0c4a6e;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(224, 231, 255, 0.65));
+        box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.3);
+      }
+
+      .hero-text {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hero-title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .hero-subtitle {
+        margin: 6px 0 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-subtle);
+      }
+
+      .card {
+        position: relative;
+        padding: 20px;
+        border-radius: 22px;
+        background: var(--surface);
+        box-shadow: 0 18px 36px rgba(15, 23, 42, 0.12);
+        border: 1px solid rgba(148, 163, 184, 0.12);
+        overflow: hidden;
+      }
+
+      .card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, rgba(148, 163, 184, 0.06), transparent 55%);
+        pointer-events: none;
+      }
+
+      .card.secondary {
+        background: rgba(255, 255, 255, 0.88);
+      }
+
+      .card h2 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .card p {
+        margin: 8px 0 16px;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--text-subtle);
+      }
+
+      .form-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+      }
+
+      .step-guide {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 16px;
+        display: grid;
+        gap: 12px;
+      }
+
+      .step-guide li {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        border-radius: 16px;
+        padding: 12px 14px;
+        background: rgba(255, 255, 255, 0.85);
+      }
+
+      .step-guide__number {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: rgba(14, 165, 233, 0.18);
+        color: rgba(14, 116, 144, 0.9);
+      }
+
+      .step-guide__title {
+        margin: 0;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: rgba(15, 23, 42, 0.85);
+      }
+
+      .step-guide__text {
+        margin: 4px 0 0;
+        font-size: 0.75rem;
+        color: rgba(100, 116, 139, 0.85);
+        line-height: 1.5;
+      }
+
+      label {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(71, 85, 105, 0.85);
+      }
+
+      input,
+      textarea {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        background: rgba(255, 255, 255, 0.86);
+        font-size: 13px;
+        color: var(--text);
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      input:focus,
+      textarea:focus {
+        border-color: rgba(14, 165, 233, 0.65);
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.14);
+        outline: none;
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(148, 163, 184, 0.65);
+      }
+
+      textarea {
+        min-height: 72px;
+        resize: vertical;
+        line-height: 1.4;
+      }
+
+      .btn-row {
+        display: flex;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .btn {
+        flex: 1;
+        padding: 11px 16px;
+        border-radius: 14px;
+        border: none;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+      }
+
+      .btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.18);
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.92), rgba(59, 130, 246, 0.92));
+        color: white;
+        box-shadow: var(--glow);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 20px 40px rgba(14, 165, 233, 0.25);
+      }
+
+      .btn-ghost {
+        background: rgba(240, 249, 255, 0.6);
+        color: #0f172a;
+        border: 1px solid rgba(14, 165, 233, 0.2);
+      }
+
+      .btn-ghost:hover {
+        transform: translateY(-1px);
+        border-color: rgba(14, 165, 233, 0.45);
+      }
+
+      .btn[disabled] {
+        opacity: 0.55;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .status-chip {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 14px;
+        font-size: 12px;
+        font-weight: 600;
+        background: rgba(15, 23, 42, 0.06);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        color: rgba(15, 23, 42, 0.7);
+        opacity: 0;
+        transform: translateY(4px);
+        transition: opacity 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+      }
+
+      .status-chip.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .status-chip[data-variant='error'] {
+        background: rgba(248, 113, 113, 0.12);
+        color: #b91c1c;
+        border-color: rgba(248, 113, 113, 0.45);
+      }
+
+      .status-chip[data-variant='success'] {
+        background: rgba(22, 163, 74, 0.12);
+        color: #047857;
+        border-color: rgba(22, 163, 74, 0.35);
+      }
+
+      .token-card {
+        margin-top: 16px;
+        padding: 14px;
+        border-radius: 16px;
+        background: rgba(240, 249, 255, 0.75);
+        border: 1px solid rgba(14, 165, 233, 0.2);
+        font-size: 12px;
+        color: #0f172a;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .token-title {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: rgba(37, 99, 235, 0.8);
+      }
+
+      .token-info {
+        margin: 0;
+        white-space: pre-wrap;
+        word-break: break-word;
+        font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
+        font-size: 11px;
+        line-height: 1.4;
+      }
+
+      .badge-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: rgba(14, 116, 144, 0.82);
+        background: rgba(56, 189, 248, 0.18);
+        border: 1px solid rgba(14, 165, 233, 0.28);
+        transition: all 0.25s ease;
+      }
+
+      .badge-pill::before {
+        content: '';
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(14, 165, 233, 0.95);
+        box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.22);
+        transition: transform 0.25s ease;
+      }
+
+      .badge-pill.badge-active {
+        color: #0f172a;
+        background: rgba(45, 212, 191, 0.2);
+        border-color: rgba(16, 185, 129, 0.45);
+      }
+
+      .badge-pill.badge-active::before {
+        transform: scale(1.25);
+        background: rgba(16, 185, 129, 0.9);
+        box-shadow: 0 0 0 8px rgba(16, 185, 129, 0.22);
+      }
+
+      .success-panel {
+        position: relative;
+        margin-top: 18px;
+        padding: 18px;
+        border-radius: 18px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(14, 165, 233, 0.12));
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        color: #064e3b;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      }
+
+      .success-panel.hidden {
+        display: none;
+      }
+
+      .success-panel.reveal {
+        animation: revealUp 0.45s ease-out forwards;
+      }
+
+      @keyframes revealUp {
+        0% {
+          opacity: 0;
+          transform: translateY(12px) scale(0.98);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .confetti-burst {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .confetti-burst span {
+        position: absolute;
+        width: 6px;
+        height: 12px;
+        border-radius: 2px;
+        background: rgba(45, 212, 191, 0.9);
+        animation: confetti 1.8s ease-in-out infinite;
+      }
+
+      .confetti-burst span:nth-child(2) {
+        left: 35%;
+        background: rgba(59, 130, 246, 0.9);
+        animation-delay: 0.18s;
+      }
+
+      .confetti-burst span:nth-child(3) {
+        left: 62%;
+        background: rgba(244, 114, 182, 0.9);
+        animation-delay: 0.32s;
+      }
+
+      .confetti-burst span:nth-child(4) {
+        left: 78%;
+        background: rgba(251, 191, 36, 0.9);
+        animation-delay: 0.5s;
+      }
+
+      .confetti-burst span:nth-child(5) {
+        left: 14%;
+        background: rgba(129, 140, 248, 0.9);
+        animation-delay: 0.64s;
+      }
+
+      @keyframes confetti {
+        0% {
+          opacity: 0;
+          transform: translate3d(0, -10px, 0) rotate(-15deg);
+        }
+        25% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          transform: translate3d(0, 30px, 0) rotate(25deg);
+        }
+      }
+
+      .success-panel h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .success-panel p {
+        margin: 6px 0 14px;
+        font-size: 13px;
+        color: rgba(4, 78, 59, 0.85);
+      }
+
+      .credential-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .credential-list li {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.8);
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        font-size: 12px;
+      }
+
+      .credential-list span:first-child {
+        font-weight: 600;
+        color: rgba(4, 120, 87, 0.75);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .credential-list span:last-child {
+        font-family: 'JetBrains Mono', 'SFMono-Regular', ui-monospace, monospace;
+        color: #0f172a;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+
+      .input-error {
+        border-color: rgba(248, 113, 113, 0.7) !important;
+        box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
+      }
+
+      .footer {
+        font-size: 11px;
+        text-align: center;
+        color: rgba(71, 85, 105, 0.75);
+        padding-bottom: 6px;
+      }
+
+      .footer strong {
+        color: rgba(14, 165, 233, 0.9);
+      }
+
+      .access-card--unlocked {
+        box-shadow: 0 26px 48px rgba(16, 185, 129, 0.28);
+        border-color: rgba(16, 185, 129, 0.32);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="hero">
+        <div class="badge">AJ</div>
+        <div class="hero-text">
+          <p class="hero-title">Ajem Sharing Pro</p>
+          <p class="hero-subtitle">
+            Masukin email dummy, cookies, dan password yang valid – kalau bener kamu langsung kebuka akses Pro dan rayakan
+            keberhasilanmu.
+          </p>
+        </div>
+      </header>
+
+      <section class="card" id="accessCard">
+        <div class="badge-pill" id="proBadge">Pro locked</div>
+        <h2>Unlock the Pro Experience</h2>
+        <p>Masukkin kombinasi yang tepat buat nunjukin kamu sudah pecahin algoritma bisnis Family Sharing.</p>
+
+        <form id="credentialForm" class="form-grid">
+          <div>
+            <label for="emailInput">Email Dummy</label>
+            <input id="emailInput" type="email" placeholder="squad@family-sharing.dev" autocomplete="email" />
+          </div>
+          <div>
+            <label for="cookieInput">Cookies Terdaftar</label>
+            <textarea
+              id="cookieInput"
+              placeholder="session=abc123; secure=true;"
+              spellcheck="false"
+              autocomplete="off"
+            ></textarea>
+          </div>
+          <div>
+            <label for="passwordInput">Password Pro</label>
+            <input id="passwordInput" type="password" placeholder="••••••••" autocomplete="current-password" />
+          </div>
+          <button type="submit" class="btn btn-primary">Verify &amp; Unlock</button>
+        </form>
+
+        <div class="success-panel hidden" id="successPanel">
+          <div class="confetti-burst" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <h3>You access the Pro 🎉</h3>
+          <p>Congratulations! Kamu sudah pecahin algoritma bisnis dari Family Sharing. AJEM, you are doing well.</p>
+          <ul class="credential-list">
+            <li>
+              <span>Email</span>
+              <span id="summaryEmail"></span>
+            </li>
+            <li>
+              <span>Cookies</span>
+              <span id="summaryCookies"></span>
+            </li>
+            <li>
+              <span>Organization ID</span>
+              <span id="summaryOrg"></span>
+            </li>
+            <li>
+              <span>Password</span>
+              <span id="summaryPassword"></span>
+            </li>
+          </ul>
+          <button id="openPortalBtn" type="button" class="btn btn-ghost">Lihat Pro data di portal</button>
+        </div>
+      </section>
+
+      <section class="card secondary">
+        <h2>Connection Settings</h2>
+        <p>Hubungkan extension ke backend Family Sharing kamu dan lanjutkan flow delegasi seat.</p>
+        <ol class="step-guide">
+          <li>
+            <span class="step-guide__number">1</span>
+            <div>
+              <p class="step-guide__title">Isi URL backend</p>
+              <p class="step-guide__text">Kalau pakai ngrok, masukkan URL HTTPS yang aktif.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-guide__number">2</span>
+            <div>
+              <p class="step-guide__title">Tempel Organisation ID</p>
+              <p class="step-guide__text">ID bisa kamu copy dari portal setelah membuat organisasi.</p>
+            </div>
+          </li>
+          <li>
+            <span class="step-guide__number">3</span>
+            <div>
+              <p class="step-guide__title">Jalankan OAuth & Request Seat</p>
+              <p class="step-guide__text">Ikuti tombol di bawah untuk menyelesaikan alur dummy.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="form-grid">
+          <div>
+            <label for="backendUrl">Backend URL</label>
+            <input id="backendUrl" type="text" placeholder="http://localhost:3000" />
+          </div>
+          <div>
+            <label for="orgId">Organization ID</label>
+            <input id="orgId" type="text" placeholder="UUID" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="loginBtn" type="button" class="btn btn-ghost">Login &amp; Link Account</button>
+          <button id="seatBtn" type="button" class="btn btn-primary" disabled>Request Seat</button>
+        </div>
+
+        <div class="token-card">
+          <p class="token-title">Ephemeral Token</p>
+          <pre class="token-info" id="tokenInfo">Ephemeral token not yet issued.</pre>
+        </div>
+
+        <div class="status-chip" id="status"></div>
+      </section>
+
+      <footer class="footer">
+        Build your squad access toolkit. <strong>Break the pattern. Share the win.</strong>
+      </footer>
+    </div>
+
+    <script src="popup.js" type="module"></script>
+  </body>
+</html>
